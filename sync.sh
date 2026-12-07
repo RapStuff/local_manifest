@@ -112,6 +112,31 @@ select_branch() {
     fi
 }
 
+load_kj7_config() {
+    local script_dir script
+
+    if [ -f "${BASH_SOURCE[0]:-}" ]; then
+        script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
+        if [ -f "$script_dir/kj7.sh" ]; then
+            source "$script_dir/kj7.sh" || return 1
+        else
+            echo -e "${RED}[!] Missing KJ7 configuration: $script_dir/kj7.sh${NC}" >&2
+            return 1
+        fi
+    else
+        if ! script="$(curl -fsSL "https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/kj7.sh")"; then
+            echo -e "${RED}[!] Failed to download the KJ7 configuration.${NC}" >&2
+            return 1
+        fi
+        source /dev/stdin <<< "$script" || return 1
+    fi
+
+    if ! declare -F load_kj7_repos >/dev/null; then
+        echo -e "${RED}[!] KJ7 configuration does not define load_kj7_repos.${NC}" >&2
+        return 1
+    fi
+}
+
 load_device_repos() {
     local branch
     REPOS=()
@@ -157,19 +182,8 @@ load_device_repos() {
             )
             ;;
         kj7)
-            local mtk_branch
-            select_branch "https://github.com/RapStuff/android_device_tecno_kj7.git" "lineage-24.0" "android_device_tecno_kj7"
-            branch="$SELECTED_BRANCH"
-            select_branch "https://github.com/LineageOS/android_hardware_mediatek.git" "lineage-24.0" "android_hardware_mediatek"
-            mtk_branch="$SELECTED_BRANCH"
-            REPOS=(
-                "https://github.com/RapStuff/android_device_tecno_kj7.git|${branch}|device/tecno/kj7"
-                "https://github.com/RapStuff/android_vendor_tecno_kj7.git|lineage-24.0|vendor/tecno/kj7"
-                "https://github.com/RapStuff/android_device_tecno_kj7-kernel.git|lineage-24.0|device/tecno/TECNO-KJ7-kernel"
-                "https://github.com/RapStuff/android_device_leica_kj7.git|main|vendor/tecno/leicacamera"
-                "https://github.com/LineageOS/android_hardware_mediatek.git|${mtk_branch}|hardware/mediatek"
-                "https://github.com/LineageOS/android_device_mediatek_sepolicy_vndr.git|lineage-24.0|device/mediatek/sepolicy_vndr"
-            )
+            load_kj7_config || return 1
+            load_kj7_repos
             ;;
     esac
 }
@@ -322,7 +336,7 @@ main() {
     echo -e "${CYAN}--------------------------${NC}\n"
 
     select_device "${1:-}"
-    load_device_repos
+    load_device_repos || exit 1
     handle_existing_dirs
     clone_repos
     run_post_sync
