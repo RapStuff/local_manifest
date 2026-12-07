@@ -112,80 +112,35 @@ select_branch() {
     fi
 }
 
-load_kj7_config() {
+load_device_config() {
     local script_dir script
 
     if [ -f "${BASH_SOURCE[0]:-}" ]; then
         script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
-        if [ -f "$script_dir/kj7.sh" ]; then
-            source "$script_dir/kj7.sh" || return 1
+        if [ -f "$script_dir/$DEVICE.sh" ]; then
+            source "$script_dir/$DEVICE.sh" || return 1
         else
-            echo -e "${RED}[!] Missing KJ7 configuration: $script_dir/kj7.sh${NC}" >&2
+            echo -e "${RED}[!] Missing $DEVICE configuration: $script_dir/$DEVICE.sh${NC}" >&2
             return 1
         fi
     else
-        if ! script="$(curl -fsSL "https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/kj7.sh")"; then
-            echo -e "${RED}[!] Failed to download the KJ7 configuration.${NC}" >&2
+        if ! script="$(curl -fsSL "https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/$DEVICE.sh")"; then
+            echo -e "${RED}[!] Failed to download the $DEVICE configuration.${NC}" >&2
             return 1
         fi
         source /dev/stdin <<< "$script" || return 1
     fi
 
-    if ! declare -F load_kj7_repos >/dev/null; then
-        echo -e "${RED}[!] KJ7 configuration does not define load_kj7_repos.${NC}" >&2
+    if ! declare -F "load_${DEVICE}_repos" >/dev/null; then
+        echo -e "${RED}[!] $DEVICE configuration does not define load_${DEVICE}_repos.${NC}" >&2
         return 1
     fi
 }
 
 load_device_repos() {
-    local branch
     REPOS=()
-
-    case "$DEVICE" in
-        sweet)
-            select_branch "https://github.com/RapStuff/device_xiaomi_sweet.git" "16-AviumUI" "device_xiaomi_sweet"
-            branch="$SELECTED_BRANCH"
-            REPOS=(
-                "https://github.com/RapStuff/device_xiaomi_sweet.git|${branch}|device/xiaomi/sweet"
-                "https://github.com/RapStuff/device_xiaomi_sm6150-common.git|16|device/xiaomi/sm6150-common"
-                "https://github.com/RapStuff/device_xiaomi_miuicamera-sweet.git|16|device/xiaomi/miuicamera-sweet"
-                "https://github.com/RapStuff/vendor_xiaomi_sweet.git|16|vendor/xiaomi/sweet"
-                "https://github.com/RapStuff/vendor_xiaomi_sm6150-common.git|16|vendor/xiaomi/sm6150-common"
-                "https://github.com/RapStuff/vendor_xiaomi_miuicamera-sweet.git|16|vendor/xiaomi/miuicamera-sweet"
-                "https://github.com/RapStuff/kernel_xiaomi_sweet.git|16.0|kernel/xiaomi/sm6150"
-                "https://github.com/RapStuff/android_hardware_xiaomi.git|lineage-23.1|hardware/xiaomi"
-                "https://github.com/Cilok-LAB/android_hardware_dolby.git|lineage-23.1|hardware/dolby"
-                "https://github.com/SoulEye-sweet/packages_apps_ViPER4AndroidFX.git|bq2|packages/apps/ViPER4AndroidFX"
-            )
-            ;;
-        xun)
-            select_branch "https://github.com/RapStuff/android_vendor_xiaomi_xun.git" "16.0" "android_vendor_xiaomi_xun"
-            branch="$SELECTED_BRANCH"
-            REPOS=(
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_hardware_qcom-caf_common.git|lineage-23.1|hardware/qcom-caf/common"
-                "https://github.com/roms-experimental/android_packages_apps_DolbyAtmos.git|lineage-23.1|packages/apps/DolbyAtmos"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_device_qcom_sepolicy_vndr.git|lineage-23.1-caf-sm6225|device/qcom/sepolicy_vndr/sm6225"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_vendor_qcom_opensource_agm.git|lineage-23.1-caf-sm6225|hardware/qcom-caf/sm6225/audio/agm"
-                "https://github.com/LineageOS/android_vendor_qcom_opensource_audioreach-graphservices.git|lineage-23.1-caf-sm8550|hardware/qcom-caf/sm6225/audio/graphservices"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_vendor_qcom_opensource_arpal-lx.git|lineage-23.1-caf-sm6225|hardware/qcom-caf/sm6225/audio/pal"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_hardware_qcom_audio-ar.git|lineage-23.1-caf-sm6225|hardware/qcom-caf/sm6225/audio/primary-hal"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_vendor_qcom_opensource_data-ipa-cfg-mgr.git|lineage-23.1-caf-sm6225|hardware/qcom-caf/sm6225/data-ipa-cfg-mgr"
-                "https://github.com/LineageOS/android_vendor_qcom_opensource_dataipa.git|lineage-23.1-caf-sm8550|hardware/qcom-caf/sm6225/dataipa"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/hardware_qcom_display.git|lineage-23.1-caf-sm6225|hardware/qcom-caf/sm6225/display"
-                "https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_device_xiaomi_sepolicy.git|lineage-22.2|device/xiaomi/sepolicy"
-                "https://github.com/roms-experimental/android_hardware_xiaomi.git|lineage-23.1|hardware/xiaomi"
-                "https://github.com/RapStuff/android_device_xiaomi_sm6225-common.git|16.0|device/xiaomi/sm6225-common"
-                "https://github.com/RapStuff/android_vendor_xiaomi_sm6225-common.git|lineage-22.2|vendor/xiaomi/sm6225-common"
-                "https://github.com/RapStuff/android_device_xiaomi_xun.git|16.0|device/xiaomi/xun"
-                "https://github.com/RapStuff/android_vendor_xiaomi_xun.git|${branch}|vendor/xiaomi/xun"
-                "https://github.com/RapStuff/android_device_xiaomi_xun-kernel.git|16.0|device/xiaomi/xun-kernel"
-            )
-            ;;
-        kj7)
-            load_kj7_config || return 1
-            load_kj7_repos
-            ;;
-    esac
+    load_device_config || return 1
+    "load_${DEVICE}_repos"
 }
 
 handle_existing_dirs() {
@@ -248,73 +203,6 @@ clone_repos() {
         echo -e "\n${RED}[!] One or more repositories failed to clone.${NC}"
         exit 1
     fi
-}
-
-setup_ksu_sweet() {
-    local kernel_dir="kernel/xiaomi/sm6150"
-    local ksu_confirm
-
-    echo -e "\n${CYAN}--- KernelSU Integration ---${NC}"
-    if [ ! -d "$kernel_dir" ]; then
-        echo -e "${RED}[!] Kernel directory ($kernel_dir) not found. Skipping KernelSU-Next integration.${NC}"
-        return
-    fi
-
-    echo -n -e "${YELLOW}Do you want to integrate KernelSU-Next (hookless)? (y/n): ${NC}"
-    read -n 1 -r ksu_confirm < /dev/tty
-    echo -e "\n"
-
-    if [[ "$ksu_confirm" =~ ^[Yy]$ ]]; then
-        echo -e "${GREEN}[+] Integrating KernelSU-Next into $kernel_dir...${NC}"
-        if (
-            cd "$kernel_dir" &&
-            curl -LSs "https://raw.githubusercontent.com/Sorayukii/KernelSU-Next/stable/kernel/setup.sh" | bash -s hookless
-        ); then
-            echo -e "${GREEN}[+] KernelSU-Next integration complete.${NC}"
-        else
-            echo -e "${RED}[!] KernelSU-Next integration failed.${NC}"
-            exit 1
-        fi
-    else
-        echo -e "${YELLOW}[i] KernelSU-Next integration skipped.${NC}"
-    fi
-}
-
-setup_xun_links() {
-    # Android QCOM CAF HALs require top-level pickup makefiles linked from qcom-caf/common.
-    local links=(
-        "os_pickup_aosp.mk|hardware/qcom/Android.mk"
-        "os_pickup_sepolicy_vndr.mk|device/qcom/sepolicy_vndr/SEPolicy.mk"
-        "os_pickup_qssi.bp|hardware/qcom-caf/msm8953/Android.bp"
-        "os_pickup.bp|hardware/qcom-caf/msm8998/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sdm660/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sdm845/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm6225/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8150/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8250/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8350/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8450/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8550/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8650/Android.bp"
-        "os_pickup_qssi.bp|hardware/qcom-caf/sm8750/Android.bp"
-    )
-    local entry src_rel dest_rel src_file dest_file dest_dir
-
-    echo -e "\n${CYAN}--- Creating Linkfiles (Symlinks) ---${NC}"
-    for entry in "${links[@]}"; do
-        IFS="|" read -r src_rel dest_rel <<< "$entry"
-        src_file="$PWD/hardware/qcom-caf/common/$src_rel"
-        dest_file="$PWD/$dest_rel"
-        dest_dir="$(dirname "$dest_file")"
-
-        if [ -f "$src_file" ]; then
-            mkdir -p "$dest_dir"
-            ln -sf "$src_file" "$dest_file"
-            echo -e "${GREEN}[+] Linked:${NC} $dest_file -> $src_file"
-        else
-            echo -e "${RED}[!] Source missing:${NC} $src_file"
-        fi
-    done
 }
 
 run_post_sync() {
