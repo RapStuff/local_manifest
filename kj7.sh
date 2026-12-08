@@ -16,6 +16,7 @@ load_kj7_repos() {
         "https://github.com/LineageOS/android_hardware_mediatek.git|${mtk_branch}|hardware/mediatek"
         "https://github.com/LineageOS/android_device_mediatek_sepolicy_vndr.git|lineage-24.0|device/mediatek/sepolicy_vndr"
         "https://github.com/ShinkaiProject/shinkai_vendor_private_keys.git|heptakaideka|vendor/private/keys"
+        "https://github.com/RapStuff/shinkai_packages_apps_GameSpace.git|heptakaideka|packages/apps/GameSpace"
     )
 }
 
