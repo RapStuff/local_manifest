@@ -148,7 +148,7 @@ handle_existing_dirs() {
     local entry url branch path dir confirm target
 
     for entry in "${REPOS[@]}"; do
-        IFS="|" read -r url branch path <<< "$entry"
+        IFS="|" read -r url branch path _ <<< "$entry"
         if [ -d "$path" ]; then
             found_dirs+=("$path")
         fi
@@ -181,15 +181,25 @@ handle_existing_dirs() {
 }
 
 clone_repos() {
-    local entry url branch path
+    local entry url branch path mode
     local failed=0
 
     echo -e "${CYAN}--- Starting Git Clone ---${NC}"
     for entry in "${REPOS[@]}"; do
-        IFS="|" read -r url branch path <<< "$entry"
+        IFS="|" read -r url branch path mode <<< "$entry"
 
         if [ -d "$path" ]; then
             echo -e "${YELLOW}[*] Skipped: $path already exists.${NC}"
+        elif [ "$mode" = "optional" ]; then
+            if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads "$url" "$branch" >/dev/null 2>&1; then
+                echo -e "${YELLOW}[*] Skipped optional repo: $path (not found or no access).${NC}"
+                continue
+            fi
+
+            echo -e "\n${GREEN}[+] Cloning optional [$branch] into $path...${NC}"
+            if ! GIT_TERMINAL_PROMPT=0 git clone --depth=1 -b "$branch" "$url" "$path"; then
+                echo -e "${YELLOW}[!] Skipped optional repo: failed to clone $url ($branch) into $path.${NC}"
+            fi
         else
             echo -e "\n${GREEN}[+] Cloning [$branch] into $path...${NC}"
             if ! git clone --depth=1 -b "$branch" "$url" "$path"; then
