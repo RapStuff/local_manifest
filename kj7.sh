@@ -13,6 +13,7 @@ load_kj7_repos() {
         "https://github.com/RapStuff/android_vendor_tecno_kj7.git|lineage-24.0|vendor/tecno/kj7"
         "https://github.com/RapStuff/android_device_tecno_kj7-kernel.git|lineage-24.0|device/tecno/kj7-kernel"
         "https://github.com/RapStuff/android_device_leica_kj7.git|main|vendor/tecno/leicacamera"
+        "https://github.com/RapStuff/android_device_dts_kj7.git|main|packages/apps/DtsSound"
         "https://github.com/LineageOS/android_hardware_mediatek.git|${mtk_branch}|hardware/mediatek"
         "https://github.com/LineageOS/android_device_mediatek_sepolicy_vndr.git|lineage-24.0|device/mediatek/sepolicy_vndr"
         "https://github.com/RapStuff/android_vendor_private_keys.git|lineage|vendor/lineage-priv/keys|optional"
