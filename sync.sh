@@ -9,7 +9,7 @@ NC='\033[0m'
 
 print_usage() {
     cat <<EOF
-Usage: $(basename "$0") [sweet|xun|kj7]
+Usage: $(basename "$0") [sweet|xun|kj7|kj7-6.12]
 
 Run from your Android ROM source root directory.
 Pass a device codename as an argument, or omit it to pick interactively.
@@ -42,6 +42,10 @@ select_device() {
             DEVICE="$arg"
             return
             ;;
+        kj7-6.12|KJ7-6.12)
+            DEVICE="kj7-6.12"
+            return
+            ;;
         "")
             ;;
         *)
@@ -51,11 +55,12 @@ select_device() {
             ;;
     esac
 
-    local devices=("sweet" "xun" "kj7")
+    local devices=("sweet" "xun" "kj7" "kj7-6.12")
     local labels=(
-        "sweet - Xiaomi Redmi Note 10 Pro"
-        "xun   - Xiaomi Redmi Pad SE"
-        "kj7   - TECNO Spark 20 Pro+"
+        "sweet    - Xiaomi Redmi Note 10 Pro"
+        "xun      - Xiaomi Redmi Pad SE"
+        "kj7      - TECNO Spark 20 Pro+ (Linux 5.10)"
+        "kj7-6.12 - TECNO Spark 20 Pro+ (Linux 6.12)"
     )
     local choice
 
@@ -131,16 +136,18 @@ load_device_config() {
         source /dev/stdin <<< "$script" || return 1
     fi
 
-    if ! declare -F "load_${DEVICE}_repos" >/dev/null; then
-        echo -e "${RED}[!] $DEVICE configuration does not define load_${DEVICE}_repos.${NC}" >&2
+    local fn_device="${DEVICE//[-.]/_}"
+    if ! declare -F "load_${fn_device}_repos" >/dev/null; then
+        echo -e "${RED}[!] $DEVICE configuration does not define load_${fn_device}_repos.${NC}" >&2
         return 1
     fi
 }
 
 load_device_repos() {
+    local fn_device="${DEVICE//[-.]/_}"
     REPOS=()
     load_device_config || return 1
-    "load_${DEVICE}_repos"
+    "load_${fn_device}_repos"
 }
 
 handle_existing_dirs() {

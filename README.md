@@ -6,7 +6,8 @@ Interactive Bash script to clone device, vendor, kernel, and hardware repositori
 
 - `sweet`: Xiaomi Redmi Note 10 Pro
 - `xun`: Xiaomi Redmi Pad SE
-- `kj7`: TECNO Spark 20 Pro+
+- `kj7`: TECNO Spark 20 Pro+ (Linux 5.10)
+- `kj7-6.12`: TECNO Spark 20 Pro+ (Linux 6.12)
 
 ## How to use
 
@@ -24,6 +25,7 @@ Or target a device directly:
 curl -sL https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/sync.sh | bash -s -- sweet
 curl -sL https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/sync.sh | bash -s -- xun
 curl -sL https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/sync.sh | bash -s -- kj7
+curl -sL https://raw.githubusercontent.com/RapStuff/local_manifest/refs/heads/main/sync.sh | bash -s -- kj7-6.12
 ```
 
 The legacy `sweet.sh` and `xun.sh` wrappers still work:
